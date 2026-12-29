@@ -1,0 +1,9 @@
+[Trigger]
+Operation = Install
+Type = Package
+Target = base
+
+[Action]
+Description = Creating LaneOS live user
+When = PostTransaction
+Exec = /usr/bin/useradd -m -G wheel -s /bin/bash -c "LaneOS Live User" live
