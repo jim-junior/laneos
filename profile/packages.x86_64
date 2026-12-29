@@ -53,3 +53,71 @@ p7zip
 
 # Development
 git
+
+
+
+# GNOME Core
+gdm
+gnome-shell
+gnome-session
+gnome-control-center
+gnome-settings-daemon
+gnome-keyring
+gnome-backgrounds
+gnome-user-share
+gnome-disk-utility
+gnome-system-monitor
+mutter
+dconf
+
+# Display and graphics
+mesa
+libglvnd
+xorg-xwayland
+
+# Desktop integration
+xdg-user-dirs
+xdg-user-dirs-gtk
+xdg-desktop-portal
+xdg-desktop-portal-gnome
+xdg-desktop-portal-gtk
+polkit
+accountsservice
+
+# Applications
+nautilus
+gnome-console
+gnome-text-editor
+gnome-calculator
+firefox
+loupe
+file-roller
+
+# Filesystem integration
+gvfs
+gvfs-mtp
+gvfs-smb
+udisks2
+
+# Audio
+pipewire
+pipewire-audio
+pipewire-alsa
+pipewire-pulse
+wireplumber
+alsa-utils
+
+# Networking and Bluetooth
+networkmanager
+wpa_supplicant
+bluez
+bluez-utils
+
+# Fonts and icons
+noto-fonts
+noto-fonts-emoji
+ttf-dejavu
+adwaita-icon-theme
+
+# Virtual machine integration
+spice-vdagent
