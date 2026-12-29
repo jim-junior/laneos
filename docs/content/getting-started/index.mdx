@@ -1,0 +1,49 @@
+---
+title: Getting started
+description: The fastest way to see LaneOS running.
+---
+
+import { Steps, Callout } from 'nextra/components'
+
+# Getting started
+
+The quickest way to try LaneOS is in a virtual machine. You need an x86-64 computer with hardware virtualisation enabled and about 4 GB of RAM to spare.
+
+<Steps>
+
+### Download a release
+
+Grab the ISO and `SHA256SUMS` from [GitHub Releases](https://github.com/jim-junior/laneos/releases). Large images are split into numbered parts. [Download and verify](/docs/getting-started/download) explains how to put them back together.
+
+### Verify the image
+
+```bash
+sha256sum -c SHA256SUMS
+```
+
+Only continue if the ISO reports `OK`.
+
+### Boot it
+
+Open the ISO in [GNOME Boxes, QEMU, VirtualBox or VMware](/docs/getting-started/virtual-machine), or write it to a USB stick to [boot real hardware](/docs/getting-started/usb-boot).
+
+### Land in GNOME
+
+Pick the first boot entry. After a short boot, GDM signs you in as `live` and you land on the GNOME desktop.
+
+</Steps>
+
+<Callout type="info">
+  The boot menu entries currently read **Arch Linux**, inherited from the Archiso template. That is expected. The first entry boots LaneOS.
+</Callout>
+
+## Minimum requirements
+
+| | Minimum | Recommended |
+| --- | --- | --- |
+| CPU | x86-64 | 2+ cores with VT-x or AMD-V |
+| Memory | 2 GB | 4 GB or more |
+| Firmware | BIOS or UEFI | UEFI |
+| Graphics | Any with a basic framebuffer | Mesa-supported GPU or virtio-gpu |
+
+The live system runs from RAM. Anything you download or install during a session uses memory, so give a VM more RAM if you plan to experiment.

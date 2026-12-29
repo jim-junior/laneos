@@ -1,0 +1,43 @@
+---
+title: Architecture overview
+description: How LaneOS turns a folder of configuration into a bootable ISO.
+---
+
+# Architecture overview
+
+LaneOS is an [Archiso](https://wiki.archlinux.org/title/Archiso) **profile**: a directory that tells `mkarchiso` which packages to install, which files to drop into the root filesystem and how to make the result bootable. There is no LaneOS-specific build tool. If you understand Archiso, you understand LaneOS.
+
+## The big picture
+
+```mermaid
+flowchart TD
+  P["profile/packages.x86_64"] --> S
+  A["profile/airootfs/"] --> O
+  S["1 · pacstrap packages into a chroot"] --> O["2 · copy airootfs files into the root"]
+  O --> H["3 · pacman hooks: live user, GNOME schemas"]
+  H --> N["4 · mkinitcpio with the archiso hook"]
+  N --> E["5 · compress the root to EROFS"]
+  E --> I["6 · assemble the hybrid ISO"]
+  B["profile/grub, syslinux"] --> I
+  I --> ISO[("laneos-x.y.z-x86_64.iso")]
+```
+
+## What happens during a build
+
+1. **Bootstrap a chroot.** `mkarchiso` creates a fresh root directory and installs every package in `packages.x86_64` with `pacstrap`, using the repositories from `profile/pacman.conf`.
+2. **Overlay `airootfs`.** Files under `profile/airootfs/` are copied into that root, so `profile/airootfs/etc/hostname` becomes `/etc/hostname` in the image. This is how LaneOS sets its hostname, branding, GDM config, enabled services and GNOME defaults.
+3. **Run hooks.** Package-triggered pacman hooks create the `live` user and compile GSettings schemas. See [Build-time hooks](/docs/architecture/build-time-hooks).
+4. **Build the initramfs.** `mkinitcpio` builds an initramfs with the `archiso` hook, which knows how to find and mount the live image at boot.
+5. **Compress the root.** The finished root becomes a single read-only [EROFS](https://docs.kernel.org/filesystems/erofs.html) image, compressed with LZMA.
+6. **Assemble the ISO.** The kernel, initramfs, root image and bootloaders for BIOS (Syslinux) and UEFI (GRUB) are packed into one hybrid ISO that boots from optical media or USB.
+
+## Key design choices
+
+| Choice | Reason |
+| --- | --- |
+| Stay on stock Archiso | Anything you learn transfers to other Arch-based images, and upstream fixes apply directly |
+| Official `core` and `extra` repositories only | No custom packages to maintain or trust |
+| EROFS with LZMA | Smaller image and fast random reads compared to SquashFS on modern kernels |
+| GRUB for UEFI, Syslinux for BIOS | Covers nearly all x86-64 machines and hypervisors from one ISO |
+| Configuration as files, not scripts | Every change is a reviewable diff |
+| Builds in CI from a clean container | Release artifacts don't depend on anyone's workstation |

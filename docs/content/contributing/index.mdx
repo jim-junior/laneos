@@ -1,0 +1,75 @@
+---
+title: How to contribute
+description: Ways to help with LaneOS and the workflow for submitting changes.
+---
+
+import { Steps, Callout } from 'nextra/components'
+
+# How to contribute
+
+LaneOS is a small project, and contributions of every size are welcome: a typo fix in these docs, a better GNOME default, a new hypervisor that boots cleanly, or a bug report with good details.
+
+## Good first contributions
+
+- **Test on new hardware or hypervisors** and report what works and what doesn't.
+- **Improve the docs.** Every page has an _Edit this page on GitHub_ link.
+- **Rebrand leftover Archiso text.** The boot menus still say "Arch Linux".
+- **Tidy the package list.** Remove duplicates and group packages more clearly.
+- **Add a wallpaper or theme** that matches the LaneOS identity.
+
+## Workflow
+
+<Steps>
+
+### Fork and clone
+
+```bash
+git clone https://github.com/<your-user>/laneos.git
+cd laneos
+```
+
+### Create a branch
+
+Use a short, descriptive name:
+
+```bash
+git checkout -b feat/custom-wallpaper
+```
+
+### Make your change
+
+Most changes touch files under `profile/`. See [Customize the image](/docs/contributing/customizing) for common recipes.
+
+### Build and test
+
+[Build the ISO](/docs/contributing/building) and [boot it in a fresh VM](/docs/contributing/testing). Docs-only changes don't need an ISO build.
+
+### Commit
+
+The project uses [Conventional Commits](https://www.conventionalcommits.org/):
+
+```text
+feat: add LaneOS wallpaper as GNOME default
+fix(ci): install GRUB for UEFI ISO generation
+docs: explain split release assets
+```
+
+### Open a pull request
+
+Describe what changed and why, how you tested it (hypervisor, firmware mode), and include a screenshot for anything visible.
+
+</Steps>
+
+## Reporting bugs
+
+[Open an issue](https://github.com/jim-junior/laneos/issues/new) and include:
+
+- the release tag or commit you built from
+- hardware or VM details (hypervisor and version, RAM, virtual GPU)
+- boot mode: **BIOS** or **UEFI**
+- steps to reproduce
+- relevant output, for example from `journalctl -b` or a photo of the screen
+
+<Callout type="info">
+  LaneOS is a technical demonstration. Feature requests that would turn it into a general-purpose desktop (an installer, persistent storage, proprietary drivers) are best discussed in an issue before you start work.
+</Callout>

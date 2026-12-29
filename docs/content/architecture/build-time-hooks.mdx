@@ -1,0 +1,50 @@
+---
+title: Build-time hooks
+description: How LaneOS creates the live user and applies GNOME defaults while the image is built.
+---
+
+import { Callout } from 'nextra/components'
+
+# Build-time hooks
+
+Some setup can't be expressed as plain files. LaneOS handles it with [pacman hooks](https://man.archlinux.org/man/alpm-hooks.5) placed in `profile/airootfs/etc/pacman.d/hooks/`. Because `airootfs` is in place while `pacstrap` installs packages, these hooks fire inside the image during the build.
+
+| Hook | Triggered by | Runs |
+| --- | --- | --- |
+| `20-laneos-user.hook` | installing `base` | `useradd -m -G wheel -s /bin/bash -c "LaneOS Live User" live` |
+| `21-laneos-password.hook` | installing `base` | `passwd -d live` |
+| `95-laneos-schemas.hook` | installing `gnome-shell` | `glib-compile-schemas /usr/share/glib-2.0/schemas` |
+
+Hooks with the same trigger run in filename order, so the user is created before its password is cleared.
+
+## Example
+
+```ini filename="profile/airootfs/etc/pacman.d/hooks/95-laneos-schemas.hook"
+[Trigger]
+Operation = Install
+Type = Package
+Target = gnome-shell
+
+[Action]
+Description = Compiling LaneOS GNOME settings
+When = PostTransaction
+Exec = /usr/bin/glib-compile-schemas /usr/share/glib-2.0/schemas
+```
+
+GNOME only reads compiled schemas. Without this hook, the `.gschema.override` file would sit in the image and do nothing.
+
+<Callout type="info">
+  These hooks remain in the live system. They only trigger again if `base` or `gnome-shell` is **installed** (not upgraded), so they won't fire during normal use.
+</Callout>
+
+## File permissions
+
+Files copied from `airootfs` keep default ownership and mode. Files that need special permissions are listed in `profiledef.sh`:
+
+```bash
+file_permissions=(
+  ["/etc/shadow"]="0:0:400"
+)
+```
+
+The format is `uid:gid:mode`. If you add a file such as a sudoers drop-in, add it here too.

@@ -1,0 +1,44 @@
+---
+title: Releasing
+description: How maintainers publish a new LaneOS release.
+---
+
+import { Steps, Callout } from 'nextra/components'
+
+# Releasing
+
+This page is for maintainers with write access. For what the automation does internally, see [Release pipeline](/docs/architecture/release-pipeline).
+
+<Steps>
+
+### Bump the in-image version
+
+Update the version in `profile/airootfs/etc/os-release` and `profile/airootfs/etc/motd`, and commit it to `main`.
+
+### Test the commit
+
+Build locally and run through the [testing checklist](/docs/contributing/testing) on BIOS and UEFI.
+
+### Draft a release
+
+On GitHub, go to **Releases → Draft a new release**. Create a tag in the form `vX.Y.Z` (for example `v0.2.0`) targeting the tested commit, and write the release notes.
+
+### Publish
+
+Click **Publish release**. This starts the [release workflow](https://github.com/jim-junior/laneos/actions/workflows/release.yml).
+
+### Verify the assets
+
+When the workflow finishes, check that the release contains `SHA256SUMS` and either the ISO or **all** of its numbered parts. Download and verify the image once as a user would.
+
+</Steps>
+
+<Callout type="warning">
+  - Pushing a tag alone **doesn't** start a build. The release must be published.
+  - Tags that don't match `vX.Y.Z` exactly (such as `v0.2` or `v0.2.0-rc1`) make the workflow fail.
+  - Saving a draft doesn't trigger the workflow. Publishing does.
+</Callout>
+
+## If a release build fails
+
+Open the failed run in Actions to read the log. Fix the problem on `main`, then either delete the release and its tag and publish again, or re-run the failed job if the failure was transient (for example a mirror timeout).

@@ -1,0 +1,24 @@
+---
+title: Using LaneOS
+description: What to expect once LaneOS has booted.
+---
+
+import { Cards } from 'nextra/components'
+
+# Using LaneOS
+
+Once LaneOS boots, you are in a standard GNOME session running on Arch Linux. Most things work exactly as they would on any GNOME desktop. These pages cover the parts that are specific to LaneOS.
+
+<Cards>
+  <Cards.Card title="The live session" href="/docs/using-laneos/live-session" arrow />
+  <Cards.Card title="What's included" href="/docs/using-laneos/whats-included" arrow />
+  <Cards.Card title="Desktop defaults" href="/docs/using-laneos/desktop-defaults" arrow />
+</Cards>
+
+## Things to try
+
+- Open **Console** and run `fastfetch` to see system information.
+- Use **Disks** to inspect drives, or **System Monitor** to watch memory use climb as you open apps.
+- Run `findmnt /` to see that the root filesystem is an overlay on top of the read-only image.
+- Run `cat /etc/os-release` to see how LaneOS identifies itself to other software.
+- Run `systemctl list-unit-files --state=enabled` to see which services the profile enables.

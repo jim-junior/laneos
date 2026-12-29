@@ -1,0 +1,79 @@
+---
+title: Download and verify
+description: Get a LaneOS release and check that it is intact.
+---
+
+import { Callout, Tabs } from 'nextra/components'
+
+# Download and verify
+
+## Get the files
+
+Open the [Releases page](https://github.com/jim-junior/laneos/releases) and download these into an **empty folder**:
+
+- `SHA256SUMS`
+- the ISO, named like `laneos-0.1.0-x86_64.iso`, **or** every numbered part of it, named like `laneos-0.1.0-x86_64.iso.part000`, `.part001` and so on
+
+<Callout type="warning">
+  Release assets are uploaded after the build finishes, which can take a while after the release page appears. If you see a release with no ISO yet, check back once the [release workflow](https://github.com/jim-junior/laneos/actions/workflows/release.yml) has completed.
+</Callout>
+
+### Why some releases are split
+
+GitHub limits the size of individual release assets. The release workflow splits any image of 2 GiB or larger into 1,900 MiB parts. The checksum in `SHA256SUMS` is always for the **complete** ISO, so you reassemble first and verify second.
+
+## Reassemble split parts
+
+Skip this if you downloaded a single ISO.
+
+<Tabs items={['Linux / macOS', 'Windows (PowerShell)']}>
+  <Tabs.Tab>
+    ```bash
+    # Replace 0.1.0 with the version you downloaded.
+    iso=laneos-0.1.0-x86_64.iso
+    cat "$iso".part[0-9][0-9][0-9] > "$iso"
+    ```
+  </Tabs.Tab>
+  <Tabs.Tab>
+    ```powershell
+    # Replace 0.1.0 with the version you downloaded.
+    $iso = "laneos-0.1.0-x86_64.iso"
+    cmd /c copy /b "$iso.part000"+"$iso.part001" "$iso"
+    ```
+    Add every part to the `copy /b` list in order.
+  </Tabs.Tab>
+</Tabs>
+
+## Verify the checksum
+
+<Tabs items={['Linux', 'macOS', 'Windows (PowerShell)']}>
+  <Tabs.Tab>
+    ```bash
+    sha256sum -c SHA256SUMS
+    ```
+  </Tabs.Tab>
+  <Tabs.Tab>
+    ```bash
+    shasum -a 256 -c SHA256SUMS
+    ```
+  </Tabs.Tab>
+  <Tabs.Tab>
+    ```powershell
+    Get-FileHash .\laneos-0.1.0-x86_64.iso -Algorithm SHA256
+    Get-Content .\SHA256SUMS
+    ```
+    Compare the two hashes by eye. They must match exactly.
+  </Tabs.Tab>
+</Tabs>
+
+You should see:
+
+```text
+laneos-0.1.0-x86_64.iso: OK
+```
+
+If verification fails, look for missing parts, parts from a different release or a download that did not finish.
+
+<Callout type="info">
+  Releases are checksummed but **not signed**. A matching checksum proves the file was not corrupted in transit. It does not prove who built it beyond "the GitHub Actions workflow of this repository".
+</Callout>

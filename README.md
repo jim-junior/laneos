@@ -4,7 +4,7 @@
 
 **An Arch Linux live desktop with GNOME, built by Jim Junior Beingana & Open UG Labs.**
 
-[Download a release](https://github.com/jim-junior/laneos/releases) · [Build status](https://github.com/jim-junior/laneos/actions/workflows/release.yml) · [Report an issue](https://github.com/jim-junior/laneos/issues)
+[Documentation](https://laneos.open.ug) · [Download a release](https://github.com/jim-junior/laneos/releases) · [Build status](https://github.com/jim-junior/laneos/actions/workflows/release.yml) · [Report an issue](https://github.com/jim-junior/laneos/issues)
 
 LaneOS lets you try a GNOME desktop on an x86-64 machine without installing it. Boot the ISO to browse with Firefox, manage files with Nautilus, or open GNOME Console to inspect hardware and troubleshoot a network.
 
@@ -84,6 +84,10 @@ The [release workflow](.github/workflows/release.yml) starts when a maintainer *
 3. Check that the ISO or all numbered parts and `SHA256SUMS` appear under the release assets.
 
 The workflow builds in a privileged Arch Linux container and uses the tag version for the ISO filename. Images of 2 GiB or larger are split into 1,900 MiB parts. The release page is visible while the build runs, so assets may take time to appear.
+
+## Documentation
+
+The full documentation lives at [laneos.open.ug](https://laneos.open.ug). Its source is a [Nextra](https://nextra.site) site in [`docs/`](docs/). Run `pnpm install && pnpm dev` inside that folder to work on it locally.
 
 ## Contributing
 

@@ -1,0 +1,59 @@
+---
+title: Boot from USB
+description: Write the LaneOS ISO to a USB drive and boot real hardware.
+---
+
+import { Callout, Tabs } from 'nextra/components'
+
+# Boot from USB
+
+<Callout type="error">
+  **Writing an ISO erases the entire USB drive.** Double-check the target device. Writing to the wrong disk destroys its data.
+</Callout>
+
+<Callout type="warning">
+  LaneOS signs in automatically with an empty password and runs an SSH server. Only boot it on hardware and networks you trust. See [Security notes](/docs/using-laneos/live-session#security-notes).
+</Callout>
+
+## Write the image
+
+You need a USB drive of at least 4 GB.
+
+<Tabs items={['Linux (dd)', 'GNOME Disks', 'Windows / macOS']}>
+  <Tabs.Tab>
+    Find the device name. Use the whole disk, such as `/dev/sdb`, **not** a partition like `/dev/sdb1`:
+
+    ```bash
+    lsblk -o NAME,SIZE,MODEL,TRAN
+    ```
+
+    Write the image:
+
+    ```bash
+    sudo dd if=laneos-0.1.0-x86_64.iso of=/dev/sdX bs=4M status=progress oflag=sync
+    ```
+  </Tabs.Tab>
+  <Tabs.Tab>
+    Open **Disks**, select the USB drive, open the menu and choose **Restore Disk Image…**. Select the ISO and confirm.
+  </Tabs.Tab>
+  <Tabs.Tab>
+    Use [balenaEtcher](https://etcher.balena.io/) or [Rufus](https://rufus.ie/) (Windows). In Rufus, choose **DD image mode** if asked.
+  </Tabs.Tab>
+</Tabs>
+
+The ISO is a hybrid image, so you can write it directly to the drive. You don't need to extract or reformat anything.
+
+## Boot
+
+1. Plug in the drive and restart.
+2. Open the boot menu. The key is often <kbd>F12</kbd>, <kbd>F11</kbd>, <kbd>F8</kbd> or <kbd>Esc</kbd>, depending on the manufacturer.
+3. Choose the USB drive. On UEFI systems it may appear twice. Pick the **UEFI** entry.
+4. Choose the first entry in the LaneOS boot menu.
+
+### Secure Boot
+
+LaneOS does not ship signed bootloaders. **Disable Secure Boot** in your firmware settings to boot it on UEFI systems. On UEFI machines, the GRUB menu includes a **UEFI Firmware Settings** entry that takes you there.
+
+### Wi-Fi and hardware
+
+The image includes `linux-firmware`, so most Wi-Fi, Bluetooth and GPU hardware works. Connect to Wi-Fi from the system menu in the top-right corner. Proprietary NVIDIA drivers are not included. NVIDIA GPUs use the open-source `nouveau` driver from Mesa.

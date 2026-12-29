@@ -1,0 +1,77 @@
+---
+title: The live session
+description: Accounts, persistence, administrator access, networking and security in the LaneOS live environment.
+---
+
+import { Callout } from 'nextra/components'
+
+# The live session
+
+## Accounts
+
+| Account | Password | Notes |
+| --- | --- | --- |
+| `live` | _empty_ | Created at build time, member of `wheel`, signed in automatically by GDM |
+| `root` | _empty_ | Standard Archiso default |
+
+GDM is configured in `/etc/gdm/custom.conf` to sign in as `live` without prompting. The screen lock and idle blanking are turned off, so the session never asks for a password.
+
+## Administrator access
+
+Use `su` to become root. The root account has an empty password, so press <kbd>Enter</kbd> at the prompt:
+
+```bash
+su -
+```
+
+<Callout type="info">
+  The `live` user is in the `wheel` group, but the profile does not ship a sudoers rule for `wheel`, so `sudo` is not set up in the current release. See [Customize the image](/docs/contributing/customizing#enable-sudo-for-the-live-user) for how to add one.
+</Callout>
+
+## Nothing persists
+
+LaneOS boots from a read-only, compressed root image. Everything you change (installed packages, files in your home folder, settings) is written to an overlay held in RAM and **lost on reboot**.
+
+This also means:
+
+- The more you download or install, the more RAM you use.
+- Drives you **mount** are real. Writes to mounted disks persist, so take care when using Disks or `parted`.
+
+There is no installer. LaneOS is not meant to be installed to a disk.
+
+## Installing extra packages
+
+`pacman` works in the live session as root, as long as you have a network connection:
+
+```bash
+su -
+pacman -Sy
+pacman -S tmux
+```
+
+<Callout type="warning">
+  The writable overlay lives in RAM and Archiso sizes it at 256 MiB by default. Large installs can run out of space. To get more room, press <kbd>Tab</kbd> (BIOS) or <kbd>e</kbd> (UEFI) at the boot menu and add `cow_spacesize=2G` to the kernel command line. Running `pacman -Syu` in a live session is not recommended, because upgrading the kernel or core libraries under a running system can leave it unstable.
+</Callout>
+
+## Networking
+
+The desktop uses **NetworkManager**. Connect to wired, Wi-Fi or Bluetooth networks from the system menu in the top-right corner.
+
+The image also carries the Archiso defaults for headless use:
+
+- `systemd-networkd` with DHCP on wired Ethernet interfaces
+- `systemd-resolved` with multicast DNS enabled
+- `sshd`, enabled at boot
+
+## Security notes
+
+<Callout type="error">
+  Treat LaneOS as **insecure by design**. It is a demonstration image, so convenience comes before security.
+</Callout>
+
+- Both `live` and `root` have **empty passwords**.
+- **SSH is running** and the SSH configuration allows root login with a password. OpenSSH refuses empty passwords by default, so nobody can log in remotely until you set a password, but if you run `passwd` in a session, that account becomes reachable over SSH from your network.
+- There is no firewall enabled.
+- The screen never locks.
+
+Run LaneOS in a VM or on a trusted network, and don't use it to store or handle anything sensitive.

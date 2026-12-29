@@ -1,0 +1,42 @@
+---
+title: Release pipeline
+description: How a published GitHub Release becomes a downloadable, checksummed ISO.
+---
+
+import { Callout } from 'nextra/components'
+
+# Release pipeline
+
+Releases are built by [`.github/workflows/release.yml`](https://github.com/jim-junior/laneos/blob/main/.github/workflows/release.yml). The workflow runs when a maintainer **publishes** a GitHub Release. Pushing a tag on its own does nothing.
+
+```mermaid
+flowchart TD
+  R["Release v0.1.0 published"] --> C["Check out repository<br/>(ubuntu-latest)"]
+  C --> D["docker run --privileged archlinux:latest"]
+  D --> I["pacman -Syu archiso grub"]
+  I --> V{"tag matches<br/>vX.Y.Z ?"}
+  V -- no --> F["fail the job"]
+  V -- yes --> S["set iso_version=X.Y.Z<br/>in profiledef.sh"]
+  S --> M["mkarchiso -m iso"]
+  M --> H["sha256sum *.iso > SHA256SUMS"]
+  H --> Z{"ISO ≥ 2 GiB ?"}
+  Z -- yes --> P["split into 1900 MiB<br/>.part000, .part001 …"]
+  Z -- no --> K["keep single ISO"]
+  P --> U["upload to the release"]
+  K --> U
+```
+
+## Step by step
+
+1. **Container build.** The job runs a privileged `archlinux:latest` container, because `mkarchiso` needs loop devices and mount privileges. The profile is mounted read-only and copied inside the container.
+2. **Version from the tag.** The tag must look like `v1.2.3`. The leading `v` is stripped and written into `iso_version`, so the image is named `laneos-1.2.3-x86_64.iso`. Any other tag format fails the build.
+3. **Build.** `mkarchiso -v -m iso -w /work -o /out /profile`.
+4. **Checksum.** `SHA256SUMS` is generated for the complete ISO before any splitting.
+5. **Split if needed.** Images of 2 GiB (2,147,483,648 bytes) or larger are split with `split -b 1900M -d -a 3`.
+6. **Upload.** [`softprops/action-gh-release`](https://github.com/softprops/action-gh-release) attaches everything in `release/` to the triggering release.
+
+The job has a 90-minute timeout and only needs `contents: write` permission.
+
+<Callout type="info">
+  `/etc/os-release` and `/etc/motd` contain a hard-coded version (`0.1.0`). The workflow doesn't update them, so bump them by hand before tagging a new version. See [Releasing](/docs/contributing/releasing).
+</Callout>

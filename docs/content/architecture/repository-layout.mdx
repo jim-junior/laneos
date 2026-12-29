@@ -1,0 +1,113 @@
+---
+title: Repository layout
+description: A guided tour of every file in the LaneOS repository.
+---
+
+import { FileTree } from 'nextra/components'
+
+# Repository layout
+
+<FileTree>
+  <FileTree.Folder name=".github/workflows" defaultOpen>
+    <FileTree.File name="release.yml" />
+  </FileTree.Folder>
+  <FileTree.Folder name="assets" defaultOpen>
+    <FileTree.File name="logo.png" />
+  </FileTree.Folder>
+  <FileTree.Folder name="docs" />
+  <FileTree.Folder name="profile" defaultOpen>
+    <FileTree.Folder name="airootfs" defaultOpen>
+      <FileTree.Folder name="etc" defaultOpen>
+        <FileTree.Folder name="gdm" />
+        <FileTree.Folder name="pacman.d/hooks" />
+        <FileTree.Folder name="ssh" />
+        <FileTree.Folder name="systemd" />
+        <FileTree.File name="hostname" />
+        <FileTree.File name="motd" />
+        <FileTree.File name="os-release" />
+        <FileTree.File name="shadow" />
+      </FileTree.Folder>
+      <FileTree.Folder name="usr/share/glib-2.0/schemas" />
+    </FileTree.Folder>
+    <FileTree.Folder name="efiboot" />
+    <FileTree.Folder name="grub" />
+    <FileTree.Folder name="syslinux" />
+    <FileTree.File name="bootstrap_packages" />
+    <FileTree.File name="packages.x86_64" />
+    <FileTree.File name="pacman.conf" />
+    <FileTree.File name="profiledef.sh" />
+  </FileTree.Folder>
+  <FileTree.Folder name="scripts" defaultOpen>
+    <FileTree.File name="build.sh" />
+  </FileTree.Folder>
+  <FileTree.File name="README.md" />
+</FileTree>
+
+## Top level
+
+| Path | Purpose |
+| --- | --- |
+| `profile/` | The Archiso profile. This _is_ LaneOS. |
+| `scripts/build.sh` | Wrapper around `mkarchiso` for local builds |
+| `.github/workflows/release.yml` | Builds and uploads the ISO when a GitHub Release is published |
+| `assets/` | Logo and other project artwork |
+| `docs/` | This documentation site (Nextra) |
+
+## `profile/`
+
+| File | What it controls |
+| --- | --- |
+| `profiledef.sh` | Image name, label, publisher, version, boot modes, root filesystem type and compression, and file permissions |
+| `packages.x86_64` | Packages installed into the live system, one per line. `#` starts a comment |
+| `bootstrap_packages` | Packages for the optional bootstrap tarball (not used by the ISO build) |
+| `pacman.conf` | Repositories and options used by `pacstrap` during the build |
+| `grub/` | GRUB menu for UEFI boot (`grub.cfg`, `loopback.cfg`) |
+| `syslinux/` | Syslinux menu for legacy BIOS boot |
+| `efiboot/` | systemd-boot style loader entries kept from the Archiso template |
+
+### `profiledef.sh` at a glance
+
+```bash filename="profile/profiledef.sh"
+iso_name="laneos"
+iso_label="LANEOS_$(date … +%Y%m)"
+iso_publisher="Open UG Labs <https://laneos.open.ug>"
+iso_application="LaneOS"
+iso_version="$(date … +%Y.%m.%d)"   # replaced with the tag in CI
+bootmodes=('bios.syslinux' 'uefi.grub')
+airootfs_image_type="erofs"
+airootfs_image_tool_options=('-zlzma,109' -E 'ztailpacking')
+file_permissions=(
+  ["/etc/shadow"]="0:0:400"
+)
+```
+
+Local builds are versioned by date (for example `laneos-2026.12.29-x86_64.iso`). The release workflow rewrites `iso_version` with the release tag so published images are named like `laneos-0.1.0-x86_64.iso`.
+
+## `profile/airootfs/`
+
+Everything here is copied into the root of the live system.
+
+| Path in image | Purpose |
+| --- | --- |
+| `/etc/os-release` | Identifies the system as LaneOS (`ID=laneos`, `ID_LIKE=arch`) |
+| `/etc/hostname` | Sets the hostname to `laneos` |
+| `/etc/motd` | Welcome message shown on console logins |
+| `/etc/shadow` | Root account with an empty password (permissions set in `profiledef.sh`) |
+| `/etc/gdm/custom.conf` | Automatic login as `live` |
+| `/etc/pacman.d/hooks/` | Hooks that create the live user and compile GNOME schemas |
+| `/etc/systemd/system/` | Enabled services and the default target, as symlinks |
+| `/etc/systemd/network/`, `resolved.conf.d/` | DHCP on wired interfaces and multicast DNS, kept from Archiso |
+| `/etc/ssh/sshd_config.d/` | Allows root password login over SSH, kept from Archiso |
+| `/etc/mkinitcpio.conf.d/archiso.conf` | Initramfs hooks, including `archiso` |
+| `/usr/share/glib-2.0/schemas/90_laneos.gschema.override` | GNOME default settings |
+
+### Enabling services with symlinks
+
+There is no `systemctl enable` step. Services are enabled by committing the symlink that `systemctl enable` would have created. For example:
+
+```text
+profile/airootfs/etc/systemd/system/display-manager.service -> /usr/lib/systemd/system/gdm.service
+profile/airootfs/etc/systemd/system/default.target          -> /usr/lib/systemd/system/graphical.target
+```
+
+The links point at paths that only exist **inside** the image, so they look broken on your host. That is expected.

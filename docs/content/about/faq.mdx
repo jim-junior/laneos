@@ -1,0 +1,42 @@
+---
+title: FAQ
+description: Frequently asked questions about LaneOS.
+---
+
+# Frequently asked questions
+
+### Can I install LaneOS to my hard drive?
+
+No. LaneOS has no installer and isn't designed to be installed. If you want an installed Arch Linux system with GNOME, follow the [Arch Linux installation guide](https://wiki.archlinux.org/title/Installation_guide) or use `archinstall`.
+
+### What is the password?
+
+There isn't one. Both `live` and `root` have empty passwords. If something asks for a password, press <kbd>Enter</kbd>.
+
+### Why does the boot menu say "Arch Linux"?
+
+The bootloader menus come from the Archiso template and haven't been rebranded yet. The image you're booting is LaneOS. This is listed under [known limitations](/docs/about/project-status#known-limitations).
+
+### Why are my files gone after a reboot?
+
+The live system writes changes to RAM only. Save anything you want to keep to a USB drive, a mounted disk or the network before shutting down.
+
+### Is LaneOS a fork of Arch Linux?
+
+No. It uses Arch Linux packages unchanged, straight from the official repositories. LaneOS is a _configuration_ of Arch: a package selection, some defaults and a build pipeline.
+
+### Can I use LaneOS as a rescue disk?
+
+For light use, yes. It includes GNOME Disks, `parted`, filesystem tools for ext4, FAT, exFAT and NTFS, plus `git`, `curl` and `strace`. For serious recovery work, the official Arch ISO or a dedicated rescue distribution is a better choice.
+
+### Does it work on ARM or Apple Silicon Macs?
+
+No. LaneOS is built for x86-64 only. On Apple Silicon you would need x86 emulation, which is very slow for a full desktop.
+
+### How do I make my own distribution based on LaneOS?
+
+Fork the repository, change `iso_name`, `iso_label` and `iso_publisher` in `profiledef.sh`, update `airootfs/etc/os-release`, and start editing. [Customize the image](/docs/contributing/customizing) covers the common changes.
+
+### Who is behind LaneOS?
+
+LaneOS is created by [Beingana Jim Junior](https://github.com/jim-junior) with Open UG Labs. See [Credits](/docs/about/credits).

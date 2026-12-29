@@ -1,0 +1,103 @@
+---
+title: Customize the image
+description: Recipes for common changes to the LaneOS profile.
+---
+
+import { Callout } from 'nextra/components'
+
+# Customize the image
+
+| To change… | Edit |
+| --- | --- |
+| Image name, version, boot modes, compression | `profile/profiledef.sh` |
+| Installed software | `profile/packages.x86_64` |
+| Files and services inside the live system | `profile/airootfs/` |
+| Package repositories used during the build | `profile/pacman.conf` |
+| Build command and output folders | `scripts/build.sh` |
+
+After any change, [rebuild](/docs/contributing/building) and [test in a fresh VM](/docs/contributing/testing).
+
+## Add or remove a package
+
+Add one package name per line to `profile/packages.x86_64`, under a fitting comment heading:
+
+```diff filename="profile/packages.x86_64"
+ # Development
+ git
++python
++base-devel
+```
+
+Packages must exist in the repositories in `profile/pacman.conf` (`core` and `extra` by default). AUR packages aren't supported directly. You'd need to build them and host a local repository.
+
+## Add a file to the live system
+
+Put it under `profile/airootfs/` at the path where it should appear. For example, a wallpaper:
+
+```text
+profile/airootfs/usr/share/backgrounds/laneos/laneos-dark.png
+→ /usr/share/backgrounds/laneos/laneos-dark.png
+```
+
+## Change GNOME defaults
+
+Edit [`90_laneos.gschema.override`](https://github.com/jim-junior/laneos/blob/main/profile/airootfs/usr/share/glib-2.0/schemas/90_laneos.gschema.override). The schema hook compiles it during the build. For example, to make the wallpaper above the default:
+
+```ini filename="profile/airootfs/usr/share/glib-2.0/schemas/90_laneos.gschema.override"
+[org.gnome.desktop.background]
+picture-uri='file:///usr/share/backgrounds/laneos/laneos-dark.png'
+picture-uri-dark='file:///usr/share/backgrounds/laneos/laneos-dark.png'
+```
+
+To find a setting's schema and key, change it in a running GNOME session and watch:
+
+```bash
+dconf watch /
+```
+
+## Enable or disable a service
+
+Services are enabled by committing the symlink that `systemctl enable` would create. To enable `cups.service`, add the `cups` package, then:
+
+```bash
+ln -s /usr/lib/systemd/system/cups.service \
+  profile/airootfs/etc/systemd/system/multi-user.target.wants/cups.service
+```
+
+To disable a service, delete its symlink. To mask one, link it to `/dev/null`.
+
+## Enable sudo for the live user
+
+The `live` user is already in `wheel`. Add a sudoers drop-in:
+
+```text filename="profile/airootfs/etc/sudoers.d/10-laneos-wheel"
+%wheel ALL=(ALL:ALL) NOPASSWD: ALL
+```
+
+and give it the required permissions in `profiledef.sh`:
+
+```diff filename="profile/profiledef.sh"
+ file_permissions=(
+   ["/etc/shadow"]="0:0:400"
++  ["/etc/sudoers.d"]="0:0:750"
++  ["/etc/sudoers.d/10-laneos-wheel"]="0:0:440"
+ )
+```
+
+## Change the version
+
+Local builds are versioned by date. Releases take their version from the Git tag. The human-readable version in `/etc/os-release` and `/etc/motd` is set by hand:
+
+```ini filename="profile/airootfs/etc/os-release"
+PRETTY_NAME="LaneOS 0.2.0"
+VERSION="0.2.0"
+VERSION_ID="0.2.0"
+```
+
+## Rebrand the boot menus
+
+The boot menus still use Archiso's "Arch Linux" labels. To rebrand them, edit the `menuentry` title in `profile/grub/grub.cfg` (and `loopback.cfg`), `MENU TITLE` in `profile/syslinux/syslinux.cfg`, and `MENU LABEL` in `profile/syslinux/syslinux-linux.cfg`.
+
+<Callout type="warning">
+  Leave the `%INSTALL_DIR%`, `%ARCH%` and `%ARCHISO_UUID%` placeholders and the `archiso*` kernel parameters as they are. The image won't find its root filesystem without them.
+</Callout>

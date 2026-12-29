@@ -1,0 +1,54 @@
+---
+title: Introduction
+description: What LaneOS is, who it is for and how this documentation is organised.
+---
+
+import { Callout, Cards } from 'nextra/components'
+
+# Introduction
+
+LaneOS is an **Arch Linux live image with a preconfigured GNOME desktop**. You boot it from an ISO, it signs you straight into GNOME, and everything you do disappears when you power off.
+
+It is built with [Archiso](https://wiki.archlinux.org/title/Archiso), the same tool Arch Linux uses for its official installation media. The whole distribution is defined by a small folder of configuration files in the [repository](https://github.com/jim-junior/laneos), and a GitHub Actions workflow turns that folder into a release.
+
+<Callout type="warning" emoji="🧪">
+  **LaneOS is a technical demonstration.** It shows how a Linux distribution image is assembled, booted and released. It is not intended as an everyday operating system for end users. See [Project status](/docs/about/project-status) for what that means in practice.
+</Callout>
+
+## Why LaneOS exists
+
+Most people meet Linux distributions as finished products. LaneOS turns that around: it is small enough to read in an afternoon, and every decision is a file you can open.
+
+Use it to:
+
+- **Learn how live media works**: bootloaders, the initramfs, a compressed root filesystem and an overlay you can write to.
+- **See a real build pipeline**: from `profile/` to a checksummed ISO on GitHub Releases.
+- **Start your own image**: fork the profile, change the packages and defaults, and rebuild.
+- **Get a quick GNOME desktop** in a VM for testing, troubleshooting or demos.
+
+## At a glance
+
+| | |
+| --- | --- |
+| **Base** | Arch Linux (rolling), packages from `core` and `extra` |
+| **Desktop** | GNOME Shell on Wayland, GDM with automatic login |
+| **Architecture** | x86-64 only |
+| **Boot** | Syslinux on legacy BIOS, GRUB on UEFI |
+| **Root filesystem** | EROFS image (LZMA), with a writable overlay in RAM |
+| **Build tool** | `mkarchiso` from the `archiso` package |
+| **Releases** | Built by GitHub Actions when a release is published |
+| **Live user** | `live`, empty password, signed in automatically |
+
+## How these docs are organised
+
+<Cards>
+  <Cards.Card title="Getting started" href="/docs/getting-started" arrow />
+  <Cards.Card title="Using LaneOS" href="/docs/using-laneos" arrow />
+  <Cards.Card title="Architecture" href="/docs/architecture" arrow />
+  <Cards.Card title="Contributing" href="/docs/contributing" arrow />
+</Cards>
+
+- **Getting started** walks you through downloading, verifying and booting an image.
+- **Using LaneOS** covers the live session, what software is included and the desktop defaults.
+- **Architecture** explains how the image is put together and how it boots.
+- **Contributing** is for people who want to build, change, test or release LaneOS.

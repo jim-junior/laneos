@@ -1,0 +1,94 @@
+---
+title: Building the ISO
+description: Build LaneOS locally on an Arch Linux host, or in a container from any Linux distribution.
+---
+
+import { Callout, Tabs } from 'nextra/components'
+
+# Building the ISO
+
+## Requirements
+
+- An **x86-64 Arch Linux** host or VM, or any Linux host with Docker or Podman
+- `sudo` or root access (`mkarchiso` needs to mount filesystems and loop devices)
+- Internet access to download packages
+- About **10 GB** of free disk space and 4 GB of RAM
+
+GNOME is installed **inside** the image, so the build machine can run any desktop or none.
+
+## Build
+
+<Tabs items={['On Arch Linux', 'In a container']}>
+  <Tabs.Tab>
+    ```bash
+    sudo pacman -Syu --needed git archiso grub
+    git clone https://github.com/jim-junior/laneos.git
+    cd laneos
+    bash scripts/build.sh
+    ```
+
+    GRUB is required on the build host because Archiso runs `grub-install` to prepare UEFI boot support.
+  </Tabs.Tab>
+  <Tabs.Tab>
+    This mirrors what the release workflow does and works from Debian, Ubuntu, Fedora or any other distribution:
+
+    ```bash
+    git clone https://github.com/jim-junior/laneos.git
+    cd laneos
+    mkdir -p out
+
+    docker run --rm --privileged \
+      -v "$PWD/profile:/source:ro" \
+      -v "$PWD/out:/out" \
+      archlinux:latest \
+      bash -euc '
+        pacman -Syu --noconfirm archiso grub
+        cp -a /source /profile
+        mkarchiso -v -m iso -w /work -o /out /profile
+      '
+    ```
+
+    The ISO in `out/` will be owned by root. Run `sudo chown $USER out/*` afterwards.
+  </Tabs.Tab>
+</Tabs>
+
+## What `build.sh` does
+
+```bash filename="scripts/build.sh"
+WORK_DIR="$(mktemp -d "$WORK_ROOT/build.XXXXXXXX")"
+
+sudo mkarchiso -v -m iso \
+    -w "$WORK_DIR" \
+    -o "$OUTPUT_DIR" \
+    "$PROFILE_DIR"
+```
+
+| Directory | Contents |
+| --- | --- |
+| `out/` | Finished ISOs, named `laneos-YYYY.MM.DD-x86_64.iso` |
+| `work/build.XXXXXXXX/` | The chroot and intermediate files for one build |
+
+Each run uses a **new** work directory, so builds never reuse stale state. Both directories are in `.gitignore`.
+
+## Cleaning up
+
+Work directories can take several gigabytes each. Remove them when you're done:
+
+```bash
+sudo rm -rf work/
+```
+
+<Callout type="warning">
+  If a build is interrupted, `mkarchiso` may leave bind mounts inside `work/`. Before deleting, check with `findmnt | grep laneos/work` and unmount anything listed. Otherwise `rm -rf` can follow a mount into your host.
+</Callout>
+
+## Faster iteration
+
+- **Reproducible timestamps:** set `SOURCE_DATE_EPOCH` to pin the date-based label and version:
+
+  ```bash
+  SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) bash scripts/build.sh
+  ```
+
+- **Package cache:** on an Arch host, `pacstrap` reuses `/var/cache/pacman/pkg`, so rebuilds download far less.
+- **Faster compression while iterating:** temporarily change `airootfs_image_tool_options` in `profiledef.sh` to `('-zlz4')` for much faster builds at the cost of a larger image. Don't commit that change.

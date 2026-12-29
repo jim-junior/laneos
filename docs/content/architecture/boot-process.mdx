@@ -1,0 +1,79 @@
+---
+title: Boot process
+description: What happens between pressing the power button and reaching the GNOME desktop.
+---
+
+# Boot process
+
+```mermaid
+sequenceDiagram
+  participant FW as Firmware
+  participant BL as Bootloader
+  participant K as Kernel + initramfs
+  participant SD as systemd
+  participant G as GDM / GNOME
+
+  FW->>BL: BIOS loads Syslinux / UEFI loads GRUB
+  BL->>K: vmlinuz-linux + initramfs-linux.img<br/>archisobasedir=arch archisosearchuuid=…
+  K->>K: archiso hook finds the ISO by UUID
+  K->>K: mount EROFS root read-only + tmpfs overlay
+  K->>SD: switch_root
+  SD->>SD: graphical.target, NetworkManager, sshd, guest agents
+  SD->>G: display-manager.service (gdm)
+  G->>G: automatic login as live
+```
+
+## 1. Firmware and bootloader
+
+The ISO is a hybrid image with two boot paths:
+
+| Firmware | Bootloader | Config |
+| --- | --- | --- |
+| Legacy BIOS | Syslinux | `profile/syslinux/` |
+| UEFI | GRUB | `profile/grub/grub.cfg` |
+
+Both menus pass the same kernel parameters:
+
+```text
+archisobasedir=arch archisosearchuuid=<ISO UUID>
+```
+
+`mkarchiso` replaces placeholders like `%INSTALL_DIR%`, `%ARCH%` and `%ARCHISO_UUID%` when it builds the image. The GRUB menu also offers Memtest86+ (when present), a UEFI shell, **UEFI Firmware Settings**, shutdown and restart. Both menus print to the serial console at 115200 baud too, which helps when you debug headless VMs.
+
+## 2. Kernel and initramfs
+
+The initramfs is built with these hooks (from `airootfs/etc/mkinitcpio.conf.d/archiso.conf`):
+
+```text
+HOOKS=(base udev modconf archiso block filesystems)
+```
+
+The `archiso` hook:
+
+1. Waits for a block device whose UUID matches `archisosearchuuid`.
+2. Mounts it and finds `arch/x86_64/airootfs.erofs`.
+3. Mounts that image read-only as the lower layer.
+4. Creates a `tmpfs` (sized by `cow_spacesize`, 256 MiB by default) as the writable upper layer.
+5. Combines them with overlayfs and switches root into the result.
+
+This is why changes don't survive a reboot: the upper layer lives only in RAM.
+
+## 3. systemd
+
+`/etc/systemd/system/default.target` points to `graphical.target`. Services enabled by the profile include:
+
+| Unit | Role |
+| --- | --- |
+| `gdm.service` (as `display-manager.service`) | Graphical login |
+| `NetworkManager.service` | Desktop networking |
+| `bluetooth.service` | Bluetooth |
+| `sshd.service` | Remote shell |
+| `systemd-networkd`, `systemd-resolved` | Headless DHCP and DNS (Archiso defaults) |
+| `qemu-guest-agent`, `vboxservice`, `vmtoolsd`, `hv_*_daemon` | Hypervisor integration |
+| `cloud-init` units | Cloud metadata, if provided |
+
+`systemd-gpt-auto-generator` is masked (linked to `/dev/null`) so the live system never auto-mounts partitions from the host's disks.
+
+## 4. GDM and GNOME
+
+GDM reads `/etc/gdm/custom.conf`, sees `AutomaticLoginEnable=True` and starts a GNOME session for `live`. GNOME then applies the defaults compiled from `90_laneos.gschema.override`: dark style, pinned apps and no screen lock.

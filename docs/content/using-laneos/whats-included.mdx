@@ -1,0 +1,66 @@
+---
+title: What's included
+description: The software that ships in the LaneOS image.
+---
+
+# What's included
+
+The complete list lives in [`profile/packages.x86_64`](https://github.com/jim-junior/laneos/blob/main/profile/packages.x86_64). All packages come from the official Arch Linux `core` and `extra` repositories at build time, so each release contains the versions that were current when it was built.
+
+## Desktop
+
+| Package | What it is |
+| --- | --- |
+| `gnome-shell`, `mutter` | The GNOME desktop shell and its Wayland compositor |
+| `gdm` | Display manager, configured for automatic login |
+| `gnome-session`, `gnome-settings-daemon` | Session startup and background settings services |
+| `gnome-control-center` | The Settings app |
+| `gnome-keyring` | Secret storage for apps |
+| `gnome-backgrounds`, `adwaita-icon-theme` | Default wallpapers and icons |
+| `xorg-xwayland` | Runs X11 apps inside the Wayland session |
+| `mesa`, `libglvnd` | Open-source graphics drivers and OpenGL dispatch |
+| `xdg-desktop-portal-gnome`, `xdg-desktop-portal-gtk` | Portals for file pickers, screenshots and sandboxed apps |
+
+## Applications
+
+| App | Package |
+| --- | --- |
+| Files | `nautilus` |
+| Web browser | `firefox` |
+| Terminal | `gnome-console` |
+| Text Editor | `gnome-text-editor` |
+| Image Viewer | `loupe` |
+| Calculator | `gnome-calculator` |
+| Archive Manager | `file-roller` |
+| Disks | `gnome-disk-utility` |
+| System Monitor | `gnome-system-monitor` |
+| File sharing | `gnome-user-share` |
+
+## System and hardware
+
+| Area | Packages |
+| --- | --- |
+| Kernel and boot | `linux`, `linux-firmware`, `mkinitcpio`, `mkinitcpio-archiso`, `syslinux` |
+| Networking | `networkmanager`, `wpa_supplicant`, `iproute2`, `iputils`, `curl`, `wget`, `bind` |
+| Bluetooth | `bluez`, `bluez-utils` |
+| Audio | `pipewire`, `pipewire-pulse`, `pipewire-alsa`, `wireplumber`, `alsa-utils` |
+| Storage | `udisks2`, `parted`, `dosfstools`, `e2fsprogs`, `exfatprogs`, `ntfs-3g` |
+| File access | `gvfs`, `gvfs-mtp`, `gvfs-smb` |
+| Archives | `zip`, `unzip`, `p7zip` |
+| Fonts | `noto-fonts`, `noto-fonts-emoji`, `ttf-dejavu` |
+
+## Command-line tools
+
+`git`, `vim`, `nano`, `htop`, `fastfetch`, `strace`, `lsof`, `tree`, `pv`, `usbutils` (`lsusb`), `pciutils` (`lspci`), `openssh` and `sudo`.
+
+## Virtual machine and cloud integration
+
+| Package | For |
+| --- | --- |
+| `qemu-guest-agent`, `spice-vdagent` | QEMU, KVM and GNOME Boxes |
+| `virtualbox-guest-utils-nox` | VirtualBox |
+| `open-vm-tools` | VMware |
+| `hyperv` | Microsoft Hyper-V |
+| `cloud-init` | Cloud and VM provisioning metadata |
+
+These come from the Archiso `releng` baseline, so LaneOS behaves well in most hypervisors without extra setup.

@@ -1,0 +1,97 @@
+---
+title: Run in a virtual machine
+description: Boot LaneOS in GNOME Boxes, QEMU, VirtualBox or VMware.
+---
+
+import { Callout, Tabs, Steps } from 'nextra/components'
+
+# Run in a virtual machine
+
+A VM is the recommended way to explore LaneOS. The image ships guest agents for the common hypervisors, so clipboard sharing, display resizing and clean shutdown work where the hypervisor supports them.
+
+| Hypervisor | Guest integration included |
+| --- | --- |
+| GNOME Boxes / QEMU / KVM | `qemu-guest-agent`, `spice-vdagent` |
+| VirtualBox | `virtualbox-guest-utils-nox` |
+| VMware | `open-vm-tools` |
+| Hyper-V | `hyperv` daemons |
+
+<Tabs items={['GNOME Boxes', 'QEMU', 'VirtualBox', 'VMware']}>
+  <Tabs.Tab>
+    <Steps>
+      ### Create the VM
+      In GNOME Boxes, click **+** and choose **Install from File**, then select the LaneOS ISO.
+
+      ### Allocate resources
+      Boxes may not recognise LaneOS. Pick a generic Linux or Arch Linux template and give it **4 GB of RAM**. Disk size does not matter for a live session.
+
+      ### Start
+      Start the VM and choose the first boot entry. GDM signs in automatically.
+    </Steps>
+  </Tabs.Tab>
+  <Tabs.Tab>
+    **Legacy BIOS** (simplest):
+
+    ```bash
+    qemu-system-x86_64 \
+      -enable-kvm -cpu host -smp 2 -m 4G \
+      -cdrom laneos-0.1.0-x86_64.iso \
+      -device virtio-vga-gl -display gtk,gl=on \
+      -nic user,model=virtio-net-pci
+    ```
+
+    **UEFI** (needs the `edk2-ovmf` package on Arch, `ovmf` on Debian and Ubuntu):
+
+    ```bash
+    qemu-system-x86_64 \
+      -enable-kvm -cpu host -smp 2 -m 4G \
+      -drive if=pflash,format=raw,readonly=on,file=/usr/share/edk2/x64/OVMF_CODE.4m.fd \
+      -cdrom laneos-0.1.0-x86_64.iso \
+      -device virtio-vga-gl -display gtk,gl=on \
+      -nic user,model=virtio-net-pci
+    ```
+
+    The OVMF firmware path differs between distributions. Look for `OVMF_CODE*.fd` under `/usr/share`.
+
+    If your GPU stack does not support `gl=on`, replace the display options with `-vga std`.
+  </Tabs.Tab>
+  <Tabs.Tab>
+    <Steps>
+      ### Create the VM
+      Create a new VM with type **Linux** and version **Arch Linux (64-bit)**. Attach the ISO as the optical drive.
+
+      ### Configure
+      Give it **4096 MB** of memory and 2 CPUs. Under **Display**, select the **VMSVGA** controller and allow 128 MB of video memory.
+
+      ### Firmware
+      Both BIOS and **Enable EFI** work. Choose either.
+
+      ### Start
+      Boot and choose the first entry.
+    </Steps>
+  </Tabs.Tab>
+  <Tabs.Tab>
+    <Steps>
+      ### Create the VM
+      Create a new VM and select the ISO. Choose **Linux → Other Linux 6.x kernel 64-bit**.
+
+      ### Configure
+      Give it 4 GB of memory and 2 CPUs. Enable **Accelerate 3D graphics** if available.
+
+      ### Start
+      Boot and choose the first entry. `open-vm-tools` starts automatically.
+    </Steps>
+  </Tabs.Tab>
+</Tabs>
+
+## Troubleshooting
+
+**Black screen after the boot menu.** Try a different virtual GPU. `virtio-vga` (QEMU), VMSVGA (VirtualBox) and the VMware SVGA adapter are known to work well with Mutter. As a last resort, use a plain VGA adapter.
+
+**GNOME feels slow.** Give the VM more RAM and enable KVM or hardware virtualisation. Without acceleration, the GNOME Shell animations are rendered on the CPU.
+
+**No network.** LaneOS uses NetworkManager for the desktop. Check the network icon in the top-right menu, and make sure the VM has a NAT or bridged adapter attached.
+
+<Callout type="info">
+  Found something that does not boot? [Open an issue](https://github.com/jim-junior/laneos/issues/new) with the hypervisor, its version, the firmware mode and what you see on screen.
+</Callout>

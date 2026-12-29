@@ -1,0 +1,38 @@
+---
+title: Desktop defaults
+description: The GNOME settings LaneOS changes from upstream.
+---
+
+# Desktop defaults
+
+LaneOS changes a handful of GNOME defaults through a GSettings override file, [`90_laneos.gschema.override`](https://github.com/jim-junior/laneos/blob/main/profile/airootfs/usr/share/glib-2.0/schemas/90_laneos.gschema.override). Everything else is stock GNOME.
+
+| Setting | LaneOS value | Why |
+| --- | --- | --- |
+| Style | Dark (`prefer-dark`) | Matches the LaneOS look |
+| Top bar clock | Shows weekday and date | Useful in a demo session |
+| Battery | Shows percentage | Helpful on laptops booted from USB |
+| Window buttons | Minimise, maximise, close | Familiar to people coming from other desktops |
+| Touchpad | Tap to click | Expected on most laptops |
+| Screen lock | Off | The live user has no password to unlock with |
+| Idle blanking | Off (`idle-delay=0`) | Demos and long builds shouldn't blank the screen |
+
+## Pinned apps
+
+The dash shows, in order:
+
+1. Files
+2. Firefox
+3. Console
+4. Text Editor
+5. Settings
+
+## Changing them during a session
+
+You can change any of these in **Settings** like on any GNOME desktop, or with `gsettings`:
+
+```bash
+gsettings set org.gnome.desktop.interface color-scheme 'default'
+```
+
+Changes made this way last until you reboot. To change the defaults in the image itself, see [Customize the image](/docs/contributing/customizing#change-gnome-defaults).

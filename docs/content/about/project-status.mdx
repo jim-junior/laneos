@@ -1,0 +1,47 @@
+---
+title: Project status
+description: What "technical demonstration" means for LaneOS, and its known limitations.
+---
+
+import { Callout } from 'nextra/components'
+
+# Project status
+
+<Callout type="warning" emoji="🧪">
+  **LaneOS is a technical demonstration.** It is built to show how a Linux distribution image is made, not to replace the operating system on your computer.
+</Callout>
+
+## What that means
+
+LaneOS **is**:
+
+- a working, bootable GNOME live environment
+- a small, readable reference for building Arch-based images with Archiso
+- an example of an automated, checksummed ISO release pipeline
+- a starting point for your own experiments
+
+LaneOS **is not**:
+
+- an installable operating system. It has no installer and no persistence.
+- hardened or secure. It uses empty passwords, automatic login and SSH.
+- supported. Releases may break, change or disappear without notice.
+- a separate distribution with its own packages. All software comes straight from Arch Linux.
+
+## Known limitations
+
+| Limitation | Details |
+| --- | --- |
+| Boot menu says "Arch Linux" | Bootloader labels are inherited from the Archiso template |
+| `sudo` isn't configured | `live` is in `wheel`, but there's no sudoers rule. Use `su -` instead. [How to enable](/docs/contributing/customizing#enable-sudo-for-the-live-user) |
+| Two network managers | NetworkManager and `systemd-networkd` are both enabled, so wired interfaces may be configured by both |
+| Hard-coded version | `/etc/os-release` and `/etc/motd` must be bumped by hand on each release |
+| Duplicate entries in the package list | Some packages appear twice in `packages.x86_64`. Harmless, but untidy |
+| No Secure Boot | Bootloaders are unsigned |
+| x86-64 only | No ARM or 32-bit images |
+| Unsigned releases | Images are checksummed but not cryptographically signed |
+
+Contributions that address any of these are welcome. See [How to contribute](/docs/contributing).
+
+## Versioning
+
+Releases use `MAJOR.MINOR.PATCH` tags (`v0.1.0`). While LaneOS is below `1.0`, any release may change defaults or included software. Because packages come from Arch's rolling repositories, two builds of the same tag on different days can contain different package versions.
