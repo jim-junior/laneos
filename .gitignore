@@ -1,0 +1,6 @@
+/work/
+/out/
+*.log
+*.iso
+*.iso.sig
+*.iso.sha256
