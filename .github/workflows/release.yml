@@ -32,7 +32,7 @@ jobs:
             -e RELEASE_TAG \
             archlinux:latest \
             bash -euc '
-              pacman -Syu --noconfirm archiso
+              pacman -Syu --noconfirm archiso grub
 
               cp -a /source /profile
 
