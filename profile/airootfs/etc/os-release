@@ -1,0 +1,9 @@
+NAME="LaneOS"
+PRETTY_NAME="LaneOS 0.1.0"
+ID=laneos
+ID_LIKE=arch
+VERSION="0.1.0"
+VERSION_ID="0.1.0"
+BUILD_ID=rolling
+ANSI_COLOR="38;2;59;130;246"
+HOME_URL="https://laneos.open.ug"
