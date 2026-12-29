@@ -1,0 +1,9 @@
+[Trigger]
+Operation = Install
+Type = Package
+Target = gnome-shell
+
+[Action]
+Description = Compiling LaneOS GNOME settings
+When = PostTransaction
+Exec = /usr/bin/glib-compile-schemas /usr/share/glib-2.0/schemas
