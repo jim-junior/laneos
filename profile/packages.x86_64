@@ -11,5 +11,45 @@ qemu-guest-agent
 syslinux
 virtualbox-guest-utils-nox
 firefox
-git
+
+
+# Hardware and firmware
+linux-firmware
+usbutils
+pciutils
+
+# Networking
+networkmanager
+wpa_supplicant
+iproute2
+iputils
+curl
+wget
+bind
+
+# System administration
+sudo
 htop
+fastfetch
+lsof
+strace
+tree
+
+# Storage and filesystems
+dosfstools
+e2fsprogs
+exfatprogs
+ntfs-3g
+parted
+
+# Text editors
+nano
+vim
+
+# Archives
+unzip
+zip
+p7zip
+
+# Development
+git
